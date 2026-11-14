@@ -12,6 +12,9 @@ from app.services.common import (
     company_profile_message, field_meta_set, field_status, field_statuses, message, owned_company,
     owned_product, safe_name,
 )
+from app.services.intelligence.client import crawler_request
+from app.services.intelligence.profile_view import field_index
+from app.models.intelligence import IntelligenceLink
 from app.services.presentation import field_meta_view, product_card, product_view
 
 router = APIRouter(tags=['products'])
@@ -27,6 +30,22 @@ def product_dict(p: Product):
           'positioning','value_proposition','target_market','icp','field_meta','status','revision',
           'verified_at','updated_at')
     return {key:getattr(p,key) for key in keys}
+
+
+async def crawler_fields(db: AsyncSession, company_id: int) -> dict:
+    """The crawler's profile fields for this company, keyed by its own field
+    names. Best-effort: the crawler being unreachable or not yet run degrades
+    the response to whatever we extracted ourselves, it never fails the
+    request."""
+    link = await db.get(IntelligenceLink, company_id)
+    if link is None:
+        return {}
+    try:
+        report = await crawler_request(
+            'GET', f'/v1/companies/{link.crawler_company_id}/business-profile')
+    except HTTPException:
+        return {}
+    return field_index(report)
 
 
 def blockers(p: Product) -> list[str]:
@@ -72,8 +91,9 @@ async def products(company_id:int, db:AsyncSession=Depends(get_db), user:User=De
         for plan in (await db.scalars(select(PricePlan).where(
                 PricePlan.product_id.in_([p.id for p in rows])).order_by(PricePlan.id))).all():
             plans_by_product.setdefault(plan.product_id, []).append(plan)
+    index = await crawler_fields(db, company.id)
     return ok({'company_id':company_id,'company_name':company.name,'total_products':len(rows),
-               'products':[dict(product_card(p, company, plans_by_product.get(p.id, [])),
+               'products':[dict(product_card(p, company, plans_by_product.get(p.id, []), index),
                             verification={'can_verify':not blockers(p),'blocking_reasons':blockers(p)},
                             field_status=field_statuses(p, p.field_meta, PRODUCT_STATUS_FIELDS),
                             revision=p.revision, website_url=p.website_url or '',
@@ -110,8 +130,9 @@ async def detail(product_id:int, db:AsyncSession=Depends(get_db), user:User=Depe
                    'quote':c.quote,'status':c.status} for c in claims],
         field_status=status,
         verification={'can_verify':not blockers(product),'blocking_reasons':blockers(product)})
+    index = await crawler_fields(db, company.id)
     payload.update(product_view(product, company, plans,
-                                field_meta_view(product.field_meta, source_urls)))
+                                field_meta_view(product.field_meta, source_urls), index))
     return ok(payload)
 
 

@@ -1,0 +1,132 @@
+"""A Business Intelligence Profile shaped like the crawler's real response.
+
+Mirrors the structure of gtm_crawler/business_profile.py's output (and the
+Clay PDF export): sections carrying fields, each field with its own key,
+label, value, status, confidence, access, origin and sources.
+"""
+
+
+def field(key, label, value, status='Extracted', confidence=0.72, access='public',
+          origin='crawler', sources=None, **extra):
+    return {'key': key, 'label': label, 'value': value, 'status': status,
+            'evidence_state': {'Verified': 'CORROBORATED', 'Inferred': 'MODEL_INFERRED',
+                               'Needs confirmation': 'UNVERIFIED'}.get(status, 'SUPPORTED'),
+            'confidence': confidence, 'access': access, 'origin': origin,
+            'extracted_at': '2026-11-11T00:00:00+00:00', 'item_key': '',
+            'sources': sources if sources is not None else
+                       [{'url': 'https://www.clay.com/', 'quote': 'Infrastructure to get any data',
+                         'origin': 'official_website', 'retrieved_at': '2026-11-11T00:00:00+00:00'}],
+            **extra}
+
+
+CLAY_PROFILE = {
+    'company_id': '180', 'domain': 'clay.com', 'generated_at': '2026-11-11T00:00:00+00:00',
+    'crawl': {'crawl_id': 39, 'status': 'COMPLETED'},
+    'sections': [
+        {'key': 'company_profile', 'title': 'Company profile', 'fields': [
+            field('company_name', 'Company name', 'Clay', 'Verified', 0.97),
+            field('legal_name', 'Legal name', 'Clay Labs Inc', 'Verified', 0.91),
+            field('website', 'Website', 'https://www.clay.com', 'Verified', 0.97),
+            field('other_domains', 'Other company domains',
+                  ['app.clay.com', 'community.clay.com', 'university.clay.com']),
+            field('market_domain', 'Industry', 'AI-powered data enrichment and GTM automation',
+                  'Extracted', 0.51),
+            field('headquarters', 'Headquarters', 'San Francisco, CA', 'Inferred', 0.30),
+            field('geography_served', 'Countries, regions and cities served', 'Global',
+                  'Needs confirmation', 0.45),
+            field('company_description', 'What the company does',
+                  'Data infrastructure and sales enablement platform for businesses', 'Extracted', 0.72),
+            field('company_stage', 'Company stage', 'established', 'Inferred', 0.59),
+            field('company_size', 'Company size', '700-1,000+ employees', 'Extracted', 0.51),
+            field('employee_count', 'Employees', 'about 1,040 (November 2025)', 'Extracted', 0.30),
+            field('founded_year', 'Founding year', '2017', 'Verified', 0.92),
+            field('founders', 'Founders', ['Kareem Amin', 'Nicolae Rusan', 'Varun Anand'],
+                  'Extracted', 0.51),
+            field('contact_email', 'Public email', ['hello@clay.com'], 'Extracted', 0.81),
+            field('contact_phone', 'Public phone', None, 'Not found', 0.0, sources=[]),
+        ]},
+        {'key': 'business_model', 'title': 'Business model', 'fields': [
+            field('business_model', 'Business model',
+                  'B2B SaaS subscription on credits: Free, Launch ($185/mo), Growth ($495/mo)',
+                  'Extracted', 0.51),
+            field('customer_type', 'Customer type (B2B, B2C, D2C...)', 'b2b', 'Inferred', 0.51),
+            field('revenue_model', 'Pricing model', 'subscription', 'Inferred', 0.51),
+            field('delivery', 'Delivery', 'online', 'Inferred', 0.51),
+            field('sales_motion', 'Sales motion', 'self_serve', 'Inferred', 0.51),
+            field('pricing_summary', 'Pricing',
+                  'Subscription-based pricing with tiered plans', 'Inferred', 0.30),
+            field('plan_name', 'Plans and packages', ['Free', 'Launch', 'Growth', 'Enterprise'],
+                  'Extracted', 0.63),
+            field('price', 'Published prices',
+                  ['Starts at $185/mo', 'starting at $495/mo', 'Contact us'], 'Extracted', 0.72),
+        ]},
+        {'key': 'target_customers', 'title': 'Target customer hypotheses', 'fields': [
+            field('target_segments', 'Stated target market',
+                  'companies needing data from multiple sources', 'Inferred', 0.30),
+            field('business_types', 'Business types served', 'B2B SaaS companies', 'Inferred', 0.30),
+            field('company_sizes', 'Company sizes served', ['mid-market', 'enterprises'],
+                  'Inferred', 0.51),
+            field('buyer_roles', 'Target audience (roles and teams)', 'sales teams', 'Inferred', 0.30),
+            field('target_industries', 'Target industries', ['AI and software companies', 'B2B SaaS'],
+                  'Extracted', 0.51),
+            field('main_use_case', 'Use cases', ['data centralization', 'account research'],
+                  'Extracted', 0.63),
+            field('icp_hypotheses', 'Ideal customer hypotheses',
+                  'growth and RevOps teams at scaling companies', 'Inferred', 0.51),
+            field('valuable_customers', 'Most valuable existing customers', None, 'Ask company',
+                  0.0, access='private', origin=None, sources=[]),
+        ]},
+        {'key': 'brand_positioning', 'title': 'Brand and positioning', 'fields': [
+            field('product_positioning', 'Main value proposition',
+                  'For growth and RevOps teams struggling with manual sales research, Clay '
+                  'automates personalized outreach and data enrichment.', 'Inferred', 0.77),
+            field('differentiators', 'Differentiators',
+                  ['Self-serve platform with no sales team required',
+                   'Integration with 200+ data providers'], 'Inferred', 0.51),
+            field('selling_points', 'Primary selling points',
+                  'Build in Clay directly via a coding agent with API and CLI', 'Inferred', 0.30),
+            field('key_messages', 'Key messaging', 'Track job changes promotions or other signals',
+                  'Inferred', 0.30),
+            field('tone_of_voice', 'Tone of voice', 'Professional, innovative', 'Inferred', 0.30),
+            field('calls_to_action', 'Main calls to action', ['Log in', 'Start free trial', 'Get a demo'],
+                  'Inferred', 0.30),
+        ]},
+        {'key': 'sales_commercial', 'title': 'Sales and commercial information', 'fields': [
+            field('annual_revenue', 'Annual revenue', '$100M ARR (December 2025)', 'Extracted', 0.51),
+            field('arr', 'Annual recurring revenue', '$100M (December 2025)', 'Extracted', 0.51),
+            field('monthly_marketing_budget', 'Monthly marketing budget', None, 'Ask company',
+                  0.0, access='private', origin=None, sources=[]),
+            field('crm_platforms', 'CRM and communication platforms', None, 'Ask company',
+                  0.0, access='private', origin=None, sources=[]),
+        ]},
+        {'key': 'customer_evidence', 'title': 'Customer evidence', 'fields': [
+            field('customer', 'Named customers', ['HubSpot', 'Salesforce', 'Sendoso'], 'Extracted', 0.72),
+            field('customer_count', 'Customer count', 'about 14,000 customers', 'Extracted', 0.30),
+            field('case_study', 'Case studies',
+                  ['How Anthropic uses Clay to 3x their enrichment coverage'], 'Extracted', 0.77),
+        ]},
+        {'key': 'products_services', 'title': 'Product and service catalogue', 'items': [
+            {**field('product', 'Product', 'Clay', 'Inferred', 0.51, item_key='clay'),
+             'details': {
+                 'description': 'Sync targeted ad audiences to LinkedIn, Meta, and Google',
+                 'key_features': ['Track job changes promotions or other signals',
+                                  'Combine multiple data providers for the best coverage',
+                                  'Research target companies and people with AI'],
+                 'use_cases': ['Enterprise sales enablement', 'Account research'],
+                 'target_users': ['Sales teams', 'GTM engineers'],
+                 'benefits': ['Enhanced sales productivity', 'Improved data integration'],
+                 'problems_solved': ['Fragmented data sources', 'Manual sales processes'],
+                 'pricing_model': 'subscription',
+                 'prices': ['Varies by plan'],
+             }},
+        ]},
+        {'key': 'missing_information', 'title': 'Missing information and unresolved assumptions',
+         'items': [
+            {'key': 'contact_phone', 'label': 'Public phone', 'section': 'company_profile',
+             'status': 'Not found', 'access': 'public', 'reason': 'not found in public sources'},
+            {'key': 'monthly_marketing_budget', 'label': 'Monthly marketing budget',
+             'section': 'sales_commercial', 'status': 'Ask company', 'access': 'private',
+             'reason': 'only you can tell us'},
+         ]},
+    ],
+}

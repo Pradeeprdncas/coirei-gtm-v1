@@ -14,6 +14,9 @@ from app.models.intelligence import IntelligenceLink
 from app.schemas.api import ok
 from app.services.common import owned_company
 from app.services.intelligence.client import crawler_request
+from app.services.intelligence.profile_view import (
+    field_index, profile_sections, profile_summary,
+)
 
 
 router = APIRouter(
@@ -258,4 +261,39 @@ async def intelligence_report(
         "company_id": company_id,
         "crawler_company_id": link.crawler_company_id,
         "report": report,
+    })
+
+
+@router.get(
+    "/{company_id}/intelligence/profile",
+    summary="The full Business Intelligence Profile, normalized",
+)
+async def intelligence_profile(
+    company_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    """Every section and field the crawler produced, with the label, status,
+    confidence and sources it assigned — the same depth as its own PDF export.
+
+    Nothing here is a fixed field list: the crawler's response carries its own
+    schema, so a field it adds later appears here without a change on this
+    side. `/intelligence/report` returns the same data unprojected."""
+    company = await owned_company(db, company_id, user.id)
+    link = await db.get(IntelligenceLink, company.id)
+    if link is None:
+        raise HTTPException(404, detail={
+            "code": "INTELLIGENCE_NOT_STARTED",
+            "message": "Start a company crawl first",
+        })
+    report = await crawler_request(
+        "GET", f"/v1/companies/{link.crawler_company_id}/business-profile")
+    sections = profile_sections(report)
+    return ok({
+        "company_id": company_id,
+        "crawler_company_id": link.crawler_company_id,
+        "summary": profile_summary(report),
+        "sections": sections,
+        "fields": field_index(report),
+        "crawl": report.get("crawl"),
     })
