@@ -99,8 +99,15 @@ export GTM__LLM__MODEL="${GROQ_MODEL:-openai/gpt-oss-20b}"
 export GTM__LLM__SECONDARY_BASE_URL="${OLLAMA_BASE_URL%/api}/v1"
 export GTM__LLM__SECONDARY_MODEL="${OLLAMA_MODEL:-}"
 export GTM__LLM__SECONDARY_API_KEY="${OLLAMA_API_KEY:-}"
-export GTM__SEARCH__API_KEY="${TAVILY_API_KEY:-}"
+# The crawler searches via Exa; TAVILY_API_KEY belongs to competitor
+# discovery and is rejected by api.exa.ai.
+export GTM__SEARCH__API_KEY="${EXA_API_KEY:-}"
 export GTM__API__CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
+
+if [[ -z "$GTM__SEARCH__API_KEY" ]]; then
+  echo "WARNING: EXA_API_KEY is not set; the GTM crawler will skip web search"
+  echo "         entirely and build profiles from the company's own site only."
+fi
 
 if [[ -z "$GTM__API__TOKEN" ]]; then
   echo "ERROR: Set CRAWLER_SERVICE_TOKEN in .env (shared with GTM__API__TOKEN)."

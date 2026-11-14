@@ -118,7 +118,9 @@ set "GTM__LLM__MODEL=%GROQ_MODEL%"
 set "GTM__LLM__SECONDARY_BASE_URL=%OLLAMA_BASE_URL:/api=/v1%"
 set "GTM__LLM__SECONDARY_MODEL=%OLLAMA_MODEL%"
 set "GTM__LLM__SECONDARY_API_KEY=%OLLAMA_API_KEY%"
-set "GTM__SEARCH__API_KEY=%TAVILY_API_KEY%"
+rem The crawler searches via Exa; TAVILY_API_KEY belongs to competitor discovery.
+set "GTM__SEARCH__API_KEY=%EXA_API_KEY%"
+if not defined EXA_API_KEY echo WARNING: EXA_API_KEY is not set; the GTM crawler will skip web search.
 if not defined CORS_ORIGINS set "CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173"
 set "GTM__API__CORS_ORIGINS=%CORS_ORIGINS%"
 
